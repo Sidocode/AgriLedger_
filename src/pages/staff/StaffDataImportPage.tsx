@@ -1,3 +1,4 @@
+import { loadImportedTransactions, transactionKey } from '../../data/importedTransactions'
 import { useState } from 'react'
 import OwnerSidebar from '../../components/layout/OwnerSidebar'
 import { SalesDialog, Summary } from '../../components/ui/SalesDialog'
@@ -7,11 +8,12 @@ import '../../styles/OwnerTransactions.css'
 import '../../styles/StaffDataImport.css'
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })
 const rows = (count: number) => `${count} ${count === 1 ? 'row' : 'rows'}`
 
 function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) {
   const [stage, setStage] = useState<'upload' | 'preview' | 'confirm' | 'results'>('upload')
-  const [type, setType] = useState<ImportType>('Farmer records')
+  const [type, setType] = useState<ImportType | ''>('')
   const [file, setFile] = useState<File>()
   const [sheet, setSheet] = useState<Awaited<ReturnType<typeof readImportFile>>>()
   const [batch, setBatch] = useState<ReturnType<typeof validateImport>>()
@@ -20,7 +22,7 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   const [error, setError] = useState('')
   const valid = batch?.rows.filter(row => row.record).length ?? 0
   const skipped = (batch?.rows.length ?? 0) - valid
-  const titles = { upload: 'Upload file', preview: 'Preview file', confirm: 'Import valid rows?', results: 'Import results' }
+  const titles = { upload: 'Upload file', preview: 'Preview file', confirm: `Import ${valid} valid ${valid === 1 ? 'row' : 'rows'}?`, results: 'Import results' }
   const subtitles = {
     upload: 'Upload a CSV or Excel file to import records.',
     preview: 'Review the validation results.',
@@ -29,7 +31,7 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   }
 
   async function validate() {
-    if (!file || busy) return
+    if (!type || !file || busy) return
     setBusy(true)
     setError('')
     try {
@@ -45,7 +47,7 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   }
 
   function confirm() {
-    if (!file || !sheet || !batch) return
+    if (!type || !file || !sheet || !batch || !valid) return
     try {
       const current = validateImport(type, sheet)
       if (current.rows.some((row, index) => row.issue !== batch.rows[index]?.issue)) {
@@ -65,15 +67,20 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   return <SalesDialog title={titles[stage]} subtitle={subtitles[stage]} onClose={close}>
     {error && <p className="import-error" role="alert">{error}</p>}
     {stage === 'upload' && <form onSubmit={event => { event.preventDefault(); void validate() }}>
-      <label>Record type<select value={type} disabled={busy} onChange={event => {
-        setType(event.target.value as ImportType)
+      <label>Record type<select required value={type} disabled={busy} onChange={event => {
+        setType(event.target.value as ImportType | '')
+        setBatch(undefined)
+        setSheet(undefined)
         setError('')
-      }}>{importTypes.map(option => <option key={option}>{option}</option>)}</select></label>
-      <label>File<input type="file" accept=".csv,.xlsx" disabled={busy} aria-describedby="import-fields"
-        onChange={event => { setFile(event.target.files?.[0]); setError('') }} /></label>
+      }}>
+        <option value="" disabled>Select a record type</option>
+        {importTypes.map(option => <option key={option}>{option}</option>)}
+      </select></label>
+      <label>File<input type="file" accept=".csv,.xlsx" disabled={busy} aria-describedby={type ? 'import-fields' : undefined}
+        onChange={event => { setFile(event.target.files?.[0]); setBatch(undefined); setSheet(undefined); setError('') }} /></label>
       {file && <p className="pos-help">Selected file: {file.name}</p>}
-      <p className="pos-help" id="import-fields">Columns: {importFields[type]}</p>
-      <footer><button type="submit" className="pos-primary" disabled={!file || busy}>
+      {type && <p className="pos-help" id="import-fields">Columns: {importFields[type]}</p>}
+      <footer><button type="submit" className="pos-primary" disabled={!type || !file || busy}>
         {busy ? 'Validating…' : 'Validate file'}
       </button></footer>
     </form>}
@@ -89,7 +96,7 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
       </footer>
     </>}
     {stage === 'confirm' && <>
-      <Summary rows={[['To import', `${valid} valid ${valid === 1 ? 'row' : 'rows'}`], ['To skip', `${rows(skipped)} with validation issues`]]} />
+      <Summary rows={[['Record type', type], ['To import', `${valid} valid ${valid === 1 ? 'row' : 'rows'}`], ['To skip', `${rows(skipped)} with validation issues`]]} />
       <footer>
         <button type="button" onClick={() => { setError(''); setStage('preview') }}>Back</button>
         <button type="button" className="pos-primary" onClick={confirm}>Import valid rows</button>
@@ -102,8 +109,28 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   </SalesDialog>
 }
 
+function ImportedLedger({ records }: { records: ReturnType<typeof loadImportedTransactions> }) {
+  if (!records.length) return null
+  return <section className="transaction-ledger imported-ledger" aria-labelledby="imported-transactions">
+    <h2 id="imported-transactions">Imported transactions</h2>
+    <div className="transaction-table-wrap">
+      <table className="transaction-table imported-transactions-table">
+        <thead><tr>{['Date', 'Farmer', 'Type', 'Description', 'Quantity', 'Unit', 'Unit price', 'Total'].map(label =>
+          <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <tbody>{records.map(record => <tr key={transactionKey(record)}>
+          <th scope="row"><time dateTime={record.date}>{dateFormat.format(new Date(record.date))}</time></th>
+          <td>{record.farmer}</td><td>{record.type}</td><td>{record.description}</td>
+          <td>{record.quantity ?? '—'}</td><td>{record.unit || '—'}</td>
+          <td>{record.unitPrice === null ? '—' : money.format(record.unitPrice)}</td><td>{money.format(record.total)}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+}
+
 export default function StaffDataImportPage() {
   const [history, setHistory] = useState(loadImportHistory)
+  const [transactions, setTransactions] = useState(loadImportedTransactions)
   const [open, setOpen] = useState(false)
   return <div className="owner-dashboard">
     <OwnerSidebar role="staff" activePage="data-import" />
@@ -115,15 +142,17 @@ export default function StaffDataImportPage() {
         </button>
       </header>
       <div className="transaction-columns">
-        <section className="transaction-ledger" aria-labelledby="import-history">
+        <section className="transaction-ledger import-history" aria-labelledby="import-history">
           <h2 id="import-history">Import history</h2>
-          <table className="transaction-table">
-            <thead><tr><th scope="col">Date</th><th scope="col">File</th><th scope="col">Result</th></tr></thead>
-            <tbody>{history.map(entry => <tr key={entry.id}>
-              <th scope="row"><time dateTime={entry.date}>{dateFormat.format(new Date(entry.date))}</time></th>
-              <td>{entry.file}</td><td>{entry.imported} imported</td>
-            </tr>)}</tbody>
-          </table>
+          <div className="table-viewport" role="region" aria-label="Import history" tabIndex={0}>
+            <table className="transaction-table">
+              <thead><tr><th scope="col">Date</th><th scope="col">File</th><th scope="col">Result</th></tr></thead>
+              <tbody>{history.map(entry => <tr key={entry.id}>
+                <th scope="row"><time dateTime={entry.date}>{dateFormat.format(new Date(entry.date))}</time></th>
+                <td>{entry.file}</td><td>{entry.imported} imported</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
         </section>
         <aside className="transaction-details" aria-labelledby="accepted-records">
           <h2 id="accepted-records">Accepted records</h2>
@@ -131,7 +160,11 @@ export default function StaffDataImportPage() {
           <dl className="transaction-breakdown"><div><dt>File formats</dt><dd>CSV or Excel (.xlsx)</dd></div></dl>
         </aside>
       </div>
-      {open && <ImportFlow close={() => setOpen(false)} saved={() => setHistory(loadImportHistory())} />}
+      <ImportedLedger records={transactions} />
+      {open && <ImportFlow close={() => setOpen(false)} saved={() => {
+        setHistory(loadImportHistory())
+        setTransactions(loadImportedTransactions())
+      }} />}
     </main>
   </div>
 }

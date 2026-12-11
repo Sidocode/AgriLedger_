@@ -4,12 +4,19 @@ import openIcon from "../assets/icons/open.svg";
 import hideIcon from "../assets/icons/hide.svg";
 import "../styles/LoginPage.css";
 
-export default function LoginPage() {
+export default function LoginPage({ setup = false }: { setup?: boolean }) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [message, setMessage] = useState("");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (setup) {
+      const fields = new FormData(event.currentTarget);
+      setMessage(fields.get("newPassword") !== fields.get("password")
+        ? "The passwords must match."
+        : "Password setup will be available once the account service is connected.");
+      return;
+    }
     setMessage(
       "Sign-in will be available once the account service is connected.",
     );
@@ -41,19 +48,26 @@ export default function LoginPage() {
           onSubmit={handleSubmit}
           onChange={() => setMessage("")}
         >
-          <h1 id="login-title">Sign in</h1>
-          <label className="login-field">
-            Email
-            <input type="email" name="email" autoComplete="username" required />
-          </label>
+          <h1 id="login-title">{setup ? "Set your password" : "Sign in"}</h1>
+          {setup ? (
+            <label className="login-field">
+              New password
+              <input type="password" name="newPassword" autoComplete="new-password" required />
+            </label>
+          ) : (
+            <label className="login-field">
+              Email
+              <input type="email" name="email" autoComplete="username" required />
+            </label>
+          )}
           <div className="login-field">
-            <label htmlFor="login-password">Password</label>
+            <label htmlFor="login-password">{setup ? "Confirm password" : "Password"}</label>
             <div className="login-password">
               <input
                 id="login-password"
                 type={passwordVisible ? "text" : "password"}
                 name="password"
-                autoComplete="current-password"
+                autoComplete={setup ? "new-password" : "current-password"}
                 required
               />
               <button
@@ -67,7 +81,7 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-          <button type="submit">Sign in</button>
+          <button type="submit">{setup ? "Set password" : "Sign in"}</button>
           <p className="login-status" role="status">
             {message}
           </p>

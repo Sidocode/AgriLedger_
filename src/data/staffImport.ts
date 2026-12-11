@@ -1,15 +1,17 @@
+import { loadImportedTransactions, parseTransaction, transactionHeaders, transactionImportKey, transactionKey, type ImportedTransaction } from './importedTransactions'
 import Papa from 'papaparse'
 import { readSheet } from 'read-excel-file/browser'
 import { loadFarmers, loadRegistrations, registrationKey, type Registration } from './farmers'
 import { displayInventoryDate, loadInventory, loadSaleReceipts, writeInventoryState, type InventoryProduct } from './inventory'
 
-export const importTypes = ['Farmer records', 'Product records'] as const
+export const importTypes = ['Farmer records', 'Product records', 'Transactions'] as const
 export type ImportType = typeof importTypes[number]
 type Cell = string | number | boolean | Date | null
 type ImportRow<T> = { number: number; name: string; issue?: string; record?: T }
 type Batch =
   | { type: 'Farmer records'; rows: ImportRow<Registration>[] }
   | { type: 'Product records'; rows: ImportRow<InventoryProduct>[] }
+  | { type: 'Transactions'; rows: ImportRow<ImportedTransaction>[] }
 
 type ImportEntry = { id: string; date: string; file: string; imported: number }
 const historyKey = 'agriledger.staff.import-history'
@@ -34,19 +36,22 @@ export function loadImportHistory(): ImportEntry[] {
   }))]
 }
 
+const headerKey = (value: Cell) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
 const csvHeaders = {
+  Transactions: transactionHeaders.map(header => headerKey(header)),
   'Farmer records': ['name', 'contact', 'address'],
   'Product records': ['name', 'code', 'unit', 'onhand', 'threshold', 'unitprice'],
 } as const
 
 export const importFields = {
+  Transactions: transactionHeaders.join(', '),
   'Farmer records': 'Name, Contact, Address',
   'Product records': 'Name, Code, Unit, On hand, Threshold, Unit price, Expiry (optional, YYYY-MM-DD)',
 }
 
 const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ')
 const phoneKey = (value: string) => value.replace(/[\s()+-]/g, '').replace(/^63(?=9\d{9}$)/, '0')
-const headerKey = (value: Cell) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
 export async function readImportFile(file: File): Promise<Cell[][]> {
   if (file.size > 5 * 1024 * 1024) throw new Error('Choose a file under 5 MB.')
@@ -64,7 +69,7 @@ export function validateImport(type: ImportType, sheet: Cell[][]): Batch {
     fullname: 'name', farmername: 'name', productname: 'name', contactnumber: 'contact',
     phonenumber: 'contact', productcode: 'code', lowstockthreshold: 'threshold', expirydate: 'expiry',
   }
-  const columns = headers.map(header => aliases[header] ?? header)
+  const columns = type === 'Transactions' ? headers : headers.map(header => aliases[header] ?? header)
   if (csvHeaders[type].some(header => columns.filter(value => value === header).length !== 1)) {
     throw new Error('The first row must contain each required column once.')
   }
@@ -74,6 +79,19 @@ export function validateImport(type: ImportType, sheet: Cell[][]): Batch {
   const cell = (cells: Cell[], field: string) => cells[columns.indexOf(field)]
   const field = (cells: Cell[], name: string) => String(cell(cells, name) ?? '').trim()
 
+  if (type === 'Transactions') {
+    const seen = new Set(loadImportedTransactions().map(transactionKey))
+    return { type, rows: source.map(({ cells, number }) => {
+      const fields = csvHeaders.Transactions.map(header => field(cells, header))
+      const row = { number, name: fields[0] || 'Unnamed farmer' }
+      const record = parseTransaction(fields, cell(cells, 'transactiondate'), field(cells, 'importstatus'))
+      if (typeof record === 'string') return { ...row, issue: record }
+      const key = transactionKey(record)
+      if (seen.has(key)) return { ...row, issue: 'Possible duplicate' }
+      seen.add(key)
+      return { ...row, record }
+    }) }
+  }
   if (type === 'Farmer records') {
     const farmers = loadFarmers()
     const names = new Set(farmers.map(item => normalize(item.name)))
@@ -137,6 +155,9 @@ export function saveImport(batch: Batch, file: string) {
     if (batch.type === 'Farmer records') {
       const farmers = batch.rows.flatMap(row => row.record ? [{ id: crypto.randomUUID(), ...row.record }] : [])
       sessionStorage.setItem(registrationKey, JSON.stringify([...farmers, ...loadRegistrations()]))
+    } else if (batch.type === 'Transactions') {
+      const records = batch.rows.flatMap(row => row.record ? [row.record] : [])
+      sessionStorage.setItem(transactionImportKey, JSON.stringify([...records, ...loadImportedTransactions()]))
     } else {
       const products = batch.rows.flatMap(row => row.record ? [{ id: crypto.randomUUID(), ...row.record }] : [])
       writeInventoryState([...products, ...loadInventory()], loadSaleReceipts())

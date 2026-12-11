@@ -176,7 +176,7 @@ export default function StaffPaymentsPage() {
           <h1>Payments</h1>
           <button
             type="button"
-            className="owner-action-button"
+            className="owner-action-button owner-action-secondary"
             aria-haspopup="dialog"
             onClick={() => setDialog("history")}
           >
@@ -195,36 +195,38 @@ export default function StaffPaymentsPage() {
               value={query}
               onChange={setQuery}
             />
-            <table className="transaction-table">
-              <thead>
-                <tr>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Farmer</th>
-                  <th scope="col">Amount due</th>
-                </tr>
-              </thead>
-              <tbody>
-                {outstanding.map((sale) => (
-                  <tr key={sale.reference} onClick={() => select(sale)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-pressed={sale === selected}
-                        aria-controls="payment-details"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(sale);
-                        }}
-                      >
-                        {sale.label}
-                      </button>
-                    </th>
-                    <td>{sale.farmer}</td>
-                    <td>{pesos.format(sale.balance)}</td>
+            <div className="table-viewport" role="region" aria-label="Outstanding records" tabIndex={0}>
+              <table className="transaction-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Farmer</th>
+                    <th scope="col">Amount due</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {outstanding.map((sale) => (
+                    <tr key={sale.reference} onClick={() => select(sale)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-pressed={sale === selected}
+                          aria-controls="payment-details"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(sale);
+                          }}
+                        >
+                          {sale.label}
+                        </button>
+                      </th>
+                      <td>{sale.farmer}</td>
+                      <td>{pesos.format(sale.balance)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!outstanding.length && (
               <p className="transaction-empty" role="status">
                 {term

@@ -217,42 +217,44 @@ export default function StaffCashAssistancePage() {
                 label="Filter by release date"
               />
             </div>
-            <table className="transaction-table assistance-table">
-              <thead>
-                <tr>
-                  {["Date", "Farmer", "Amount"].map((label) => (
-                    <th scope="col" key={label}>
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((record) => (
-                  <tr key={record.id} onClick={() => select(record)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-pressed={record === selected}
-                        aria-controls="assistance-details"
-                        aria-label={`View assistance for ${farmerName(record)} on ${assistanceDate(record.date)}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(record);
-                        }}
-                      >
-                        {assistanceDate(record.date)}
-                        {record.time && (
-                          <small>{formatTime(record.time)}</small>
-                        )}
-                      </button>
-                    </th>
-                    <td>{farmerName(record)}</td>
-                    <td>{formatAmount(record.cents)}</td>
+            <div className="table-viewport" role="region" aria-label="Assistance records" tabIndex={0}>
+              <table className="transaction-table assistance-table">
+                <thead>
+                  <tr>
+                    {["Date", "Farmer", "Amount"].map((label) => (
+                      <th scope="col" key={label}>
+                        {label}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {results.map((record) => (
+                    <tr key={record.id} onClick={() => select(record)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-pressed={record === selected}
+                          aria-controls="assistance-details"
+                          aria-label={`View assistance for ${farmerName(record)} on ${assistanceDate(record.date)}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(record);
+                          }}
+                        >
+                          {assistanceDate(record.date)}
+                          {record.time && (
+                            <small>{formatTime(record.time)}</small>
+                          )}
+                        </button>
+                      </th>
+                      <td>{farmerName(record)}</td>
+                      <td>{formatAmount(record.cents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!results.length && (
               <p className="transaction-empty" role="status">
                 No assistance records match the current filters.

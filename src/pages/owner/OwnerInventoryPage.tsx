@@ -86,7 +86,7 @@ export default function OwnerInventoryPage() {
           <h1>Inventory Monitoring</h1>
           <button
             type="button"
-            className="threshold-trigger owner-action-button"
+            className="threshold-trigger owner-action-button owner-action-secondary"
             ref={thresholdTrigger}
             aria-haspopup="dialog"
             onClick={() => setThresholdOpen(true)}

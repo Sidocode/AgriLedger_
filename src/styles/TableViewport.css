@@ -1,0 +1,21 @@
+/* Keep the scroll area inside the card, below its controls and above its footer. */
+.table-viewport,
+.farmer-table-wrap,
+.inventory-table-wrap,
+.transaction-table-wrap {
+  max-height: 592px;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.table-viewport-review { max-height: 148px; }
+.table-viewport-activity { max-height: 225px; }
+.table-viewport-report { max-height: 156px; }
+
+:is(.table-viewport, .farmer-table-wrap, .inventory-table-wrap, .transaction-table-wrap) thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.table-viewport-review thead { background: var(--paper); }

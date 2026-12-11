@@ -68,22 +68,24 @@ export default function StaffDashboardPage() {
             aria-labelledby="staff-activity-heading"
           >
             <h2 id="staff-activity-heading">Recent activity</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Activity</th>
-                  <th scope="col">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activity.map((entry) => (
-                  <tr key={entry.name}>
-                    <th scope="row">{entry.name}</th>
-                    <td>{pesos(entry.amount)}</td>
+            <div className="table-viewport table-viewport-activity" role="region" aria-label="Recent activity" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Activity</th>
+                    <th scope="col">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {activity.map((entry) => (
+                    <tr key={entry.name}>
+                      <th scope="row">{entry.name}</th>
+                      <td>{pesos(entry.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
           <aside
             className="staff-inventory-alerts"

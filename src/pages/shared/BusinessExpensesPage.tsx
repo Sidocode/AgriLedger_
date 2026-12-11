@@ -186,42 +186,44 @@ export default function BusinessExpensesPage({
               value={query}
               onChange={setQuery}
             />
-            <table className="transaction-table expense-table">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Description</th>
-                  <th scope="col">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((expense) => (
-                  <tr
-                    key={expense.reference}
-                    onClick={() => select(expense.reference)}
-                  >
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-label={`View ${expense.description}`}
-                        aria-controls="expense-details"
-                        aria-pressed={selected === expense}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(expense.reference);
-                        }}
-                      >
-                        <time dateTime={expense.date}>
-                          {expenseDate(expense.date, true)}
-                        </time>
-                      </button>
-                    </th>
-                    <td>{expense.description}</td>
-                    <td>{pesos(expense.amount)}</td>
+            <div className="table-viewport" role="region" aria-label="Expense records" tabIndex={0}>
+              <table className="transaction-table expense-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {results.map((expense) => (
+                    <tr
+                      key={expense.reference}
+                      onClick={() => select(expense.reference)}
+                    >
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-label={`View ${expense.description}`}
+                          aria-controls="expense-details"
+                          aria-pressed={selected === expense}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(expense.reference);
+                          }}
+                        >
+                          <time dateTime={expense.date}>
+                            {expenseDate(expense.date, true)}
+                          </time>
+                        </button>
+                      </th>
+                      <td>{expense.description}</td>
+                      <td>{pesos(expense.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {results.length === 0 && (
               <p className="transaction-empty" role="status">
                 No expenses match your search.

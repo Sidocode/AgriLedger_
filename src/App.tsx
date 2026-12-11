@@ -2,6 +2,7 @@ import StaffDataImportPage from "./pages/staff/StaffDataImportPage";
 import StaffDeletionRequestsPage from "./pages/staff/StaffDeletionRequestsPage";
 import "@fontsource/inter/latin-600.css";
 import "./styles/OwnerDashboard.css";
+import "./styles/TableViewport.css";
 import FarmerRecordsPage from "./pages/shared/FarmerRecordsPage";
 import OwnerInventoryPage from "./pages/owner/OwnerInventoryPage";
 import OwnerTransactionsPage from "./pages/owner/OwnerTransactionsPage";
@@ -23,6 +24,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/$/, "");
   if (path === "/staff/data-import") return <StaffDataImportPage />;
   if (path === "/staff/deletion-requests") return <StaffDeletionRequestsPage />;
+  if (path === "/staff/setup") return <LoginPage setup />;
   if (path === "/staff/dashboard") return <StaffDashboardPage />;
   if (path === "/owner/stock-alerts") return <OwnerStockAlertsPage />;
   if (path === "/owner/deletion-approvals")

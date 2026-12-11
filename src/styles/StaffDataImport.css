@@ -29,3 +29,19 @@
 @media (max-width: 1050px) {
   .staff-data-import .transaction-columns { grid-template-columns: minmax(0, 1fr); }
 }
+
+.staff-data-import .imported-ledger { margin-top: 20px; min-height: 0; }
+.staff-data-import .imported-transactions-table { min-width: 790px; }
+.staff-data-import .imported-transactions-table thead th { width: auto; }
+.staff-data-import .imported-transactions-table thead th:nth-child(3) { width: 19%; }
+.staff-data-import .imported-transactions-table thead th:nth-child(4) { width: 18%; }
+
+.staff-data-import .import-history {
+  box-sizing: border-box;
+  height: 799px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 15px;
+}
+.import-history .table-viewport { max-height: none; }
+.import-history .transaction-table { margin-top: 0; }

@@ -1,17 +1,5 @@
 .farmers-heading .register-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   margin-right: 14px;
-  padding: 0 16px;
-  min-height: 46px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--green) url("../assets/icons/hover.svg") center / cover;
-  color: white;
-  font-size: 15px;
-  font-weight: 600;
 }
 .register-trigger img,
 .farmer-search img {
@@ -360,7 +348,7 @@
 .farmer-profile-heading button {
   border: 0;
   border-radius: 9px;
-  background: #e8f0e1;
+  background: var(--action-secondary-background);
   color: var(--green);
   padding: 10px 14px;
   font-size: 14px;

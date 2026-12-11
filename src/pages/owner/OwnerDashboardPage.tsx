@@ -17,47 +17,49 @@ function NeedsReview() {
       aria-labelledby="review-heading"
     >
       <h2 id="review-heading">Needs review</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Status</th>
-            <th aria-label="Details" />
-          </tr>
-        </thead>
-        <tbody>
-          {reviewItems.map((item) => (
-            <Fragment key={item.id}>
-              <tr>
-                <th scope="row">{item.title}</th>
-                <td className={item.id}>{item.status}</td>
-                <td>
-                  <button
-                    className="owner-disclosure"
-                    aria-expanded={expanded === item.id}
-                    aria-controls={item.id}
-                    aria-label={`Details for ${item.title}`}
-                    onClick={() =>
-                      setExpanded(expanded === item.id ? null : item.id)
-                    }
-                  >
-                    <span />
-                  </button>
-                </td>
-              </tr>
-              <tr id={item.id} hidden={expanded !== item.id}>
-                <td colSpan={3}>
-                  <ul>
-                    {item.entries.map((entry) => (
-                      <li key={entry}>{entry}</li>
-                    ))}
-                  </ul>
-                </td>
-              </tr>
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-viewport table-viewport-review" role="region" aria-label="Needs review" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Status</th>
+              <th aria-label="Details" />
+            </tr>
+          </thead>
+          <tbody>
+            {reviewItems.map((item) => (
+              <Fragment key={item.id}>
+                <tr>
+                  <th scope="row">{item.title}</th>
+                  <td className={item.id}>{item.status}</td>
+                  <td>
+                    <button
+                      className="owner-disclosure"
+                      aria-expanded={expanded === item.id}
+                      aria-controls={item.id}
+                      aria-label={`Details for ${item.title}`}
+                      onClick={() =>
+                        setExpanded(expanded === item.id ? null : item.id)
+                      }
+                    >
+                      <span />
+                    </button>
+                  </td>
+                </tr>
+                <tr id={item.id} hidden={expanded !== item.id}>
+                  <td colSpan={3}>
+                    <ul>
+                      {item.entries.map((entry) => (
+                        <li key={entry}>{entry}</li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

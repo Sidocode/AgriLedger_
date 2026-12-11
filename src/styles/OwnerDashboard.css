@@ -522,14 +522,41 @@
   }
 }
 
+.owner-dashboard {
+  --action-create-background: linear-gradient(172deg, #1d4329 18%, #284b34 62%, #48634f 100%);
+  --action-secondary-background: radial-gradient(ellipse at 72% -24%, #e8f0e1 24%, transparent 86%),
+    linear-gradient(135deg, transparent 8%, rgb(29 67 41 / 50%) 100%) #e8f0e1;
+}
+
 .owner-heading .owner-action-button {
-  min-width: 160px;
-  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 150px;
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
   border-radius: 12px;
-  background: var(--green) url("../assets/icons/hover.svg") center / cover;
+  background: var(--action-create-background);
   color: white;
+  font-size: 14px;
   font-weight: 600;
-  font-size: 15px;
 }
+.owner-heading .owner-action-secondary {
+  border-radius: 10px;
+  background: var(--action-secondary-background);
+  color: #1d4329;
+}
+.owner-heading .owner-action-button:hover:enabled { filter: brightness(.97); }
+.owner-heading .owner-action-button img { flex: none; }
+
+.owner-signout button.owner-nav-item {
+  width: 100%;
+  border: 0;
+  background-color: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.owner-sidebar .pos-dialog h2 { font-size: 26px; line-height: 34px; padding-right: 36px; }
+.owner-sidebar .pos-dialog .pos-primary { background: var(--green); color: white; }

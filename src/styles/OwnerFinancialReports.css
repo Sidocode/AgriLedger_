@@ -1,7 +1,6 @@
 .report-heading {
   gap: 12px;
 }
-.report-heading button,
 .report-range footer button {
   border: 0;
   border-radius: 10px;
@@ -12,9 +11,8 @@
   font-size: 14px;
   font-weight: 600;
 }
-.report-heading button {
+.report-heading .report-action-button {
   min-width: 190px;
-  min-height: 44px;
 }
 .financial-reports .owner-stat {
   min-height: 125px;

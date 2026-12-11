@@ -97,28 +97,30 @@ export default function OwnerAuditLogsPage() {
             role="region"
             aria-label="Activity log table"
           >
-            <table className="transaction-table audit-table">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">User</th>
-                  <th scope="col">Action</th>
-                  <th scope="col">Record</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map(({ day, user, action, record }) => (
-                  <tr key={day}>
-                    <td>
-                      <time dateTime={dateForDay(day)}>{day} Nov</time>
-                    </td>
-                    <td>{user}</td>
-                    <td>{action}</td>
-                    <td>{record}</td>
+            <div className="table-viewport" role="region" aria-label="Activity log" tabIndex={0}>
+              <table className="transaction-table audit-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">User</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Record</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {results.map(({ day, user, action, record }) => (
+                    <tr key={day}>
+                      <td>
+                        <time dateTime={dateForDay(day)}>{day} Nov</time>
+                      </td>
+                      <td>{user}</td>
+                      <td>{action}</td>
+                      <td>{record}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           {results.length === 0 && (
             <p className="transaction-empty" role="status">

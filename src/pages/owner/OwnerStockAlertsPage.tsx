@@ -155,41 +155,43 @@ export default function OwnerStockAlertsPage() {
               value={query}
               onChange={setQuery}
             />
-            <table className="transaction-table stock-table">
-              <thead>
-                <tr>
-                  {["Product", "Alert", "Detail"].map((label) => (
-                    <th scope="col" key={label}>
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {results.map((alert) => (
-                  <tr key={alertKey(alert)} onClick={() => selectAlert(alert)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-controls="stock-details"
-                        aria-label={`${alert.product.name}: ${alert.type}`}
-                        aria-pressed={selected === alert}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          selectAlert(alert);
-                        }}
-                      >
-                        {alert.product.name}
-                      </button>
-                    </th>
-                    <td>
-                      <span className="stock-alert-type">{alert.type}</span>
-                    </td>
-                    <td>{alert.detail}</td>
+            <div className="table-viewport" role="region" aria-label="Stock alerts" tabIndex={0}>
+              <table className="transaction-table stock-table">
+                <thead>
+                  <tr>
+                    {["Product", "Alert", "Detail"].map((label) => (
+                      <th scope="col" key={label}>
+                        {label}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {results.map((alert) => (
+                    <tr key={alertKey(alert)} onClick={() => selectAlert(alert)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-controls="stock-details"
+                          aria-label={`${alert.product.name}: ${alert.type}`}
+                          aria-pressed={selected === alert}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            selectAlert(alert);
+                          }}
+                        >
+                          {alert.product.name}
+                        </button>
+                      </th>
+                      <td>
+                        <span className="stock-alert-type">{alert.type}</span>
+                      </td>
+                      <td>{alert.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {results.length === 0 && (
               <p className="transaction-empty" role="status">
                 No matching stock alerts.

@@ -92,15 +92,19 @@ function RequestFlow({
         stage === "pick"
           ? type === "POS sale"
             ? "Search by sale number or farmer name."
-            : "Search by record or description."
+            : type === "Payment"
+              ? "Search by payment number or linked sale number."
+              : "Search by expense number or description."
           : stage === "review"
             ? label
             : "The Owner reviews the request before removal."
       }
       onClose={close}
+      wide={stage === "pick"}
     >
       {stage === "pick" ? (
         <>
+          <p className="request-search-label">Search</p>
           <SearchField
             className="transaction-search"
             placeholder="Search records"
@@ -111,6 +115,7 @@ function RequestFlow({
             className="request-choices"
             role="group"
             aria-label="Matching records"
+            tabIndex={0}
           >
             {matches.map((item) => (
               <button
@@ -127,10 +132,8 @@ function RequestFlow({
                 </strong>
               </button>
             ))}
+            {!matches.length && <p role="status">No records match your search.</p>}
           </div>
-          {!matches.length && (
-            <p role="status">No records match your search.</p>
-          )}
           <footer>
             <button type="button" onClick={() => setStage("entry")}>
               Back
@@ -144,7 +147,7 @@ function RequestFlow({
                 setStage("entry");
               }}
             >
-              {type === "POS sale" ? "Select sale" : "Select record"}
+              {type === "POS sale" ? "Select sale" : type === "Payment" ? "Select payment" : "Select expense"}
             </button>
           </footer>
         </>
@@ -199,6 +202,7 @@ function RequestFlow({
             Record type
             <select
               value={type}
+              aria-describedby="deletion-record-types"
               onChange={(event) => {
                 setType(event.target.value as RecordType);
                 setRecord("");
@@ -209,6 +213,9 @@ function RequestFlow({
               ))}
             </select>
           </label>
+          <p className="request-type-help" id="deletion-record-types">
+            Options: POS sale, Payment, Business expense
+          </p>
           <Summary rows={[["Record", label]]} />
           <label>
             Reason for deletion
@@ -311,40 +318,42 @@ export default function StaffDeletionRequestsPage() {
                 label="Filter deletion requests by status"
               />
             </div>
-            <table className="transaction-table deletion-table">
-              <thead>
-                <tr>
-                  <th scope="col">Record</th>
-                  <th scope="col">Reason</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((item) => (
-                  <tr key={item.record} onClick={() => select(item.record)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-controls="staff-request-details"
-                        aria-pressed={item === selected}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(item.record);
-                        }}
-                      >
-                        {item.record}
-                      </button>
-                    </th>
-                    <td>{item.reason}</td>
-                    <td>
-                      <span data-request-status={item.status}>
-                        {item.status}
-                      </span>
-                    </td>
+            <div className="table-viewport" role="region" aria-label="Deletion requests" tabIndex={0}>
+              <table className="transaction-table deletion-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Record</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {records.map((item) => (
+                    <tr key={item.record} onClick={() => select(item.record)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-controls="staff-request-details"
+                          aria-pressed={item === selected}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(item.record);
+                          }}
+                        >
+                          {item.record}
+                        </button>
+                      </th>
+                      <td>{item.reason}</td>
+                      <td>
+                        <span data-request-status={item.status}>
+                          {item.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!records.length && (
               <p className="transaction-empty" role="status">
                 No requests match the current filters.

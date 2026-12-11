@@ -112,6 +112,7 @@ export default function OwnerFinancialReportsPage() {
           <h1>Financial Reports</h1>
           <button
             type="button"
+            className="owner-action-button owner-action-secondary report-action-button"
             aria-haspopup="dialog"
             onClick={() => setOpen(true)}
           >
@@ -131,24 +132,26 @@ export default function OwnerFinancialReportsPage() {
           aria-labelledby="report-breakdown-title"
         >
           <h2 id="report-breakdown-title">Report breakdown</h2>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Category</th>
-                <th scope="col">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Farm-input sales</th>
-                <td>{pesos(report.sales)}</td>
-              </tr>
-              <tr>
-                <th scope="row">Cash assistance</th>
-                <td>{pesos(report.assistance)}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="table-viewport table-viewport-report" role="region" aria-label="Report breakdown" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Category</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Farm-input sales</th>
+                  <td>{pesos(report.sales)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Cash assistance</th>
+                  <td>{pesos(report.assistance)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
         {open && (
           <ReportRangeDialog

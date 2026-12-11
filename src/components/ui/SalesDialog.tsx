@@ -2,11 +2,12 @@ import { useEffect, useId, useRef } from 'react'
 import closeIcon from '../../assets/icons/Close.svg'
 import '../../styles/StaffSales.css'
 
-export function SalesDialog({ title, subtitle, children, onClose }: {
+export function SalesDialog({ title, subtitle, children, onClose, wide = false }: {
   title: string
   subtitle: string
   children: React.ReactNode
   onClose: () => void
+  wide?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -20,7 +21,7 @@ export function SalesDialog({ title, subtitle, children, onClose }: {
   useEffect(() => { heading.current?.focus() }, [title])
 
   return (
-    <dialog ref={dialog} aria-labelledby={id} className="pos-dialog"
+    <dialog ref={dialog} aria-labelledby={id} className={wide ? "pos-dialog pos-dialog-wide" : "pos-dialog"}
       onCancel={event => { event.preventDefault(); onClose() }}>
       <button type="button" className="pos-close" aria-label="Close dialog" onClick={onClose}><img src={closeIcon} alt="" /></button>
       <h2 id={id} tabIndex={-1} ref={heading}>{title}</h2>

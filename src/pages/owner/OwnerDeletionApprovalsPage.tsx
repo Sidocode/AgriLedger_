@@ -203,44 +203,46 @@ export default function OwnerDeletionApprovalsPage() {
                 label="Filter deletion requests by status"
               />
             </div>
-            <table className="transaction-table deletion-table">
-              <thead>
-                <tr>
-                  <th scope="col">Record</th>
-                  <th scope="col">Requested by</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {matches.map(([record, requester, initial]) => (
-                  <tr key={record} onClick={() => select(record)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-controls="deletion-details"
-                        aria-pressed={selected?.[0] === record}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(record);
-                        }}
-                      >
-                        {record}
-                      </button>
-                    </th>
-                    <td>{requester}</td>
-                    <td>
-                      <span
-                        data-request-status={
-                          decisions[record]?.status ?? initial
-                        }
-                      >
-                        {decisions[record]?.status ?? initial}
-                      </span>
-                    </td>
+            <div className="table-viewport" role="region" aria-label="Deletion approvals" tabIndex={0}>
+              <table className="transaction-table deletion-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Record</th>
+                    <th scope="col">Requested by</th>
+                    <th scope="col">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {matches.map(([record, requester, initial]) => (
+                    <tr key={record} onClick={() => select(record)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-controls="deletion-details"
+                          aria-pressed={selected?.[0] === record}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(record);
+                          }}
+                        >
+                          {record}
+                        </button>
+                      </th>
+                      <td>{requester}</td>
+                      <td>
+                        <span
+                          data-request-status={
+                            decisions[record]?.status ?? initial
+                          }
+                        >
+                          {decisions[record]?.status ?? initial}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {!matches.length && (
               <p className="transaction-empty" role="status">
                 No requests match the current filters.

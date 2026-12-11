@@ -1,3 +1,4 @@
+import { SalesDialog } from "../ui/SalesDialog";
 import { useState } from "react";
 import logo from "../../assets/logo/agriledger-logo.svg";
 import dashboard from "../../assets/icons/dashboard.svg";
@@ -52,6 +53,7 @@ export default function OwnerSidebar({
   role?: "owner" | "staff";
   activePage?: "dashboard" | "farmers" | "inventory" | "transactions" | "reports" | "stock-alerts" | "expenses" | "staff" | "deletion-approvals" | "audit-logs" | "deletion-requests" | "sales" | "cash-assistance" | "payments" | "data-import";
 }) {
+  const [signingOut, setSigningOut] = useState(false);
   const [open, setOpen] = useState(false);
   const navigationTitle = role === "staff" ? "Staff" : "Owner";
   return (
@@ -118,12 +120,21 @@ export default function OwnerSidebar({
           </div>
         ))}
         <div className="owner-signout">
-          <a className="owner-nav-item" href="/">
+          <button type="button" className="owner-nav-item" aria-haspopup="dialog" onClick={() => setSigningOut(true)}>
             <img src={logout} alt="" />
             Sign out
-          </a>
+          </button>
         </div>
       </nav>
+      {signingOut && (
+        <SalesDialog title="Sign out?" subtitle="You’ll need to sign in again to access AgriLedger."
+          onClose={() => setSigningOut(false)}>
+          <footer>
+            <button type="button" onClick={() => setSigningOut(false)}>Cancel</button>
+            <button type="button" className="pos-primary" onClick={() => window.location.replace("/")}>Sign out</button>
+          </footer>
+        </SalesDialog>
+      )}
     </aside>
   );
 }

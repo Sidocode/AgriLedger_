@@ -174,7 +174,7 @@ export default function FarmerRecordsPage({
         <header className="owner-heading farmers-heading">
           <h1>Farmer Records</h1>
           <button
-            className="register-trigger"
+            className="owner-action-button register-trigger"
             onClick={() => setDialog("register")}
           >
             <img src={addIcon} alt="" />

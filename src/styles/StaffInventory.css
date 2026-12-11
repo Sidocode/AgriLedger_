@@ -43,3 +43,4 @@
   .staff-stock-dialog { padding: 18px; }
   .staff-stock-close { top: 16px; right: 14px; }
 }
+.staff-inventory .inventory-product-name button { background: var(--action-secondary-background); }

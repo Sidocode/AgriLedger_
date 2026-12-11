@@ -103,7 +103,7 @@ function StaffDialog({
   const descriptions: Record<Step, string> = {
     create: "Enter the Staff member’s name and email.",
     "create-confirm": "Review the details before creating the account.",
-    created: "Copy a preview link to this Staff record.",
+    created: "Copy this setup link and send it to your staff member.",
     edit: `${account?.name} · ${account?.status}`,
     "edit-confirm": "Review the updated account details.",
     deactivate: `${account?.name} will lose Staff access when connected to authentication.`,
@@ -159,15 +159,15 @@ function StaffDialog({
     setStep("created");
   }
 
-  async function copyPreview() {
+  const setupLink = created ? new URL("/staff/setup", window.location.origin).href : "";
+
+  async function copySetupLink() {
     if (!created) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("account", created.id);
     try {
-      await navigator.clipboard.writeText(url.href);
-      setMessage("Preview link copied.");
+      await navigator.clipboard.writeText(setupLink);
+      setMessage("Setup preview link copied.");
     } catch {
-      setMessage("Could not copy the preview link.");
+      setMessage("Could not copy the link. Select and copy it from the field.");
     }
   }
 
@@ -266,14 +266,20 @@ function StaffDialog({
         </footer>
       ) : (
         <>
-          <dl className="staff-summary">
+          {step === "created" ? (
+            <div className="staff-setup-fields">
+              <label>Staff email<input value={created?.email ?? ""} readOnly /></label>
+              <label>Setup link<input value={setupLink} readOnly onFocus={event => event.currentTarget.select()} /></label>
+              <p>This preview link opens the password setup screen.</p>
+            </div>
+          ) : <dl className="staff-summary">
             {summary.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
-          </dl>
+          </dl>}
           {message && <p role="status">{message}</p>}
           <footer>
             <button
@@ -290,9 +296,9 @@ function StaffDialog({
               <button
                 type="button"
                 className="staff-primary"
-                onClick={copyPreview}
+                onClick={copySetupLink}
               >
-                Copy preview link
+                Copy link
               </button>
             ) : step === "create-confirm" ? (
               <button
@@ -400,46 +406,48 @@ export default function OwnerStaffManagementPage() {
                 label="Filter staff by status"
               />
             </div>
-            <table className="transaction-table staff-table">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {matches.map((account) => (
-                  <tr key={account.id} onClick={() => select(account.id)}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        aria-pressed={selected === account}
-                        aria-controls="staff-details"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          select(account.id);
-                        }}
-                      >
-                        {account.name}
-                      </button>
-                    </th>
-                    <td>{account.email}</td>
-                    <td>
-                      <span
-                        className={
-                          account.status === "Inactive"
-                            ? "staff-status-inactive"
-                            : undefined
-                        }
-                      >
-                        {account.status}
-                      </span>
-                    </td>
+            <div className="table-viewport" role="region" aria-label="Staff accounts" tabIndex={0}>
+              <table className="transaction-table staff-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {matches.map((account) => (
+                    <tr key={account.id} onClick={() => select(account.id)}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          aria-pressed={selected === account}
+                          aria-controls="staff-details"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            select(account.id);
+                          }}
+                        >
+                          {account.name}
+                        </button>
+                      </th>
+                      <td>{account.email}</td>
+                      <td>
+                        <span
+                          className={
+                            account.status === "Inactive"
+                              ? "staff-status-inactive"
+                              : undefined
+                          }
+                        >
+                          {account.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {matches.length === 0 && (
               <p className="transaction-empty" role="status">
                 No staff accounts match the current filters.

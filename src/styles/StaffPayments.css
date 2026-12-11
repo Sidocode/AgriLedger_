@@ -19,7 +19,8 @@
   font-size: 14px;
   font-weight: 600;
 }
-.staff-payments :is(.pos-primary, .payment-record-button) { background: var(--green); color: white; }
+.staff-payments .pos-primary { background: var(--green); color: white; }
+.staff-payments .payment-record-button { background: var(--action-create-background); color: white; }
 @media (max-width: 1050px) {
   .staff-payments .transaction-columns { grid-template-columns: minmax(0, 1fr); }
 }

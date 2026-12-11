@@ -21,12 +21,12 @@
   font: inherit;
 }
 .staff-deletion .pos-dialog .transaction-search { margin: 0 0 9px; }
-.request-choices { display: grid; gap: 9px; }
+.request-choices { display: grid; align-content: start; gap: 9px; }
 .request-choices button {
   display: grid;
   grid-template-columns: 36% minmax(0, 1fr);
   gap: 8px;
-  padding: 9px 11px;
+  padding: 6px 11px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: #e8f0e1;
@@ -42,3 +42,13 @@
 .staff-deletion .status-filter-options [data-status="Pending"] { color: #80591f; }
 .staff-deletion .status-filter-options [data-status="Rejected"] { color: #82342c; }
 .staff-deletion .status-filter-options [data-status="Approved"] { color: var(--green); }
+.staff-deletion .pos-dialog-wide { width: min(760px, calc(100% - 32px)); }
+.staff-deletion .request-search-label { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.staff-deletion .request-choices {
+  height: min(270px, 42dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.staff-deletion .request-choices button { min-height: 36px; }
+
+.request-type-help { margin: -2px 0 10px; color: var(--muted); font-size: 13px; }

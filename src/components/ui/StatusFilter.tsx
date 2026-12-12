@@ -7,11 +7,15 @@ export default function StatusFilter<T extends string>({
   options,
   change,
   label,
+  placeholder,
+  disabled,
 }: {
   value: T;
   options: readonly T[];
   change: (value: T) => void;
   label: string;
+  placeholder?: string;
+  disabled?: boolean;
 }) {
   const optionsId = useId();
   const [open, setOpen] = useState(false);
@@ -39,19 +43,20 @@ export default function StatusFilter<T extends string>({
         type="button"
         className="status-filter-trigger"
         ref={trigger}
-        aria-label={`${label}: ${value}`}
+        aria-label={`${label}: ${value || placeholder || ""}`}
+        disabled={disabled}
         aria-expanded={open}
         aria-controls={optionsId}
         onClick={() => setOpen((current) => !current)}
       >
-        {value}
+        {value || placeholder}
         <img className="status-filter-icon" src={dropdownIcon} alt="" />
       </button>
       <ul
         id={optionsId}
         className="status-filter-options"
         hidden={!open}
-        aria-label="Status options"
+        aria-label={`${label} options`}
       >
         {options
           .filter((option) => option !== value)

@@ -2,6 +2,7 @@ import { loadImportedTransactions, transactionKey } from '../../data/importedTra
 import { useState } from 'react'
 import OwnerSidebar from '../../components/layout/OwnerSidebar'
 import { SalesDialog, Summary } from '../../components/ui/SalesDialog'
+import StatusFilter from '../../components/ui/StatusFilter'
 import addIcon from '../../assets/icons/add.svg'
 import { importFields, importTypes, loadImportHistory, readImportFile, saveImport, validateImport, type ImportType } from '../../data/staffImport'
 import '../../styles/OwnerTransactions.css'
@@ -67,16 +68,23 @@ function ImportFlow({ close, saved }: { close: () => void; saved: () => void }) 
   return <SalesDialog title={titles[stage]} subtitle={subtitles[stage]} onClose={close}>
     {error && <p className="import-error" role="alert">{error}</p>}
     {stage === 'upload' && <form onSubmit={event => { event.preventDefault(); void validate() }}>
-      <label>Record type<select required value={type} disabled={busy} onChange={event => {
-        setType(event.target.value as ImportType | '')
-        setBatch(undefined)
-        setSheet(undefined)
-        setError('')
-      }}>
-        <option value="" disabled>Select a record type</option>
-        {importTypes.map(option => <option key={option}>{option}</option>)}
-      </select></label>
-      <label>File<input type="file" accept=".csv,.xlsx" disabled={busy} aria-describedby={type ? 'import-fields' : undefined}
+      <div className="import-record-type">
+        <span>Record type</span>
+        <StatusFilter<ImportType | ''>
+          label="Record type"
+          placeholder="Select a record type"
+          value={type}
+          options={importTypes}
+          disabled={busy}
+          change={option => {
+            setType(option)
+            setBatch(undefined)
+            setSheet(undefined)
+            setError('')
+          }}
+        />
+      </div>
+      <label className="import-file">File<input type="file" accept=".csv,.xlsx" disabled={busy} aria-describedby={type ? 'import-fields' : undefined}
         onChange={event => { setFile(event.target.files?.[0]); setBatch(undefined); setSheet(undefined); setError('') }} /></label>
       {file && <p className="pos-help">Selected file: {file.name}</p>}
       {type && <p className="pos-help" id="import-fields">Columns: {importFields[type]}</p>}

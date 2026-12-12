@@ -12,15 +12,47 @@
 .staff-data-import .transaction-details dd { font-size: 14px; font-weight: 400; }
 .staff-data-import .pos-primary { background: var(--green); color: white; }
 .staff-data-import .pos-dialog button:disabled { opacity: .55; cursor: default; }
-.staff-data-import .pos-dialog select,
 .staff-data-import .pos-dialog input[type="file"] {
   width: 100%; min-width: 0; min-height: 43px; padding: 8px 12px;
   border: 1px solid #8dab82; border-radius: 8px;
   background: var(--paper); color: var(--ink); font: inherit;
 }
-.staff-data-import .pos-dialog select {
-  appearance: none; padding-right: 42px;
-  background: var(--paper) url("../assets/icons/drop-down.svg") right 12px center / 24px 24px no-repeat;
+.import-record-type {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.import-record-type .status-filter {
+  width: 100%;
+  justify-self: stretch;
+}
+.import-record-type :is(.status-filter-trigger, .status-filter-options) {
+  border-color: #92a591;
+  background: #f9fcf7;
+  color: #496353;
+  font-weight: 400;
+}
+.import-record-type .status-filter-trigger {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.import-record-type .status-filter-options {
+  position: static;
+  margin-top: 10px;
+}
+.import-record-type .status-filter-options li + li { border: 0; }
+.import-record-type .status-filter-options button {
+  min-height: 35px;
+  padding-inline: 13px;
+  font: inherit;
+}
+.staff-data-import form:has(.import-record-type [aria-expanded="true"]) :is(.import-file, .pos-help) {
+  display: none;
+}
+.staff-data-import form:has(.import-record-type [aria-expanded="true"]) footer {
+  margin-top: 22px;
 }
 .import-preview { max-height: min(45vh, 330px); overflow: auto; }
 .import-preview .pos-summary { margin: 0; }
